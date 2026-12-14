@@ -194,7 +194,7 @@ export default function KoreksiTable({ rows, initialOpen }: { rows: KoreksiRow[]
 
       {open && (
         <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-rei-950/60 p-3 backdrop-blur-sm sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) close(); }}>
-          <div role="dialog" aria-modal="true" aria-label="Koreksi jawaban" className="my-2 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-gold-500/30 bg-[#f6f3f6] shadow-2xl sm:my-4">
+          <div role="dialog" aria-modal="true" aria-label="Koreksi jawaban" className="my-2 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-gold-500/30 bg-[#f6f6ff] shadow-2xl sm:my-4">
             <header className="flex items-start justify-between gap-3 border-b border-rei-900/10 bg-gradient-to-r from-rei-900 to-rei-800 px-5 py-4 text-white">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-500">Koreksi Jawaban</p>

@@ -11,7 +11,7 @@ export default async function PublicTrainerEvaluationPage({ searchParams }: { se
   const context = batch ? await getBatchContext(batch.label) : null;
 
   return (
-    <main className="min-h-screen bg-[#f6f3f6] px-4 py-8 sm:px-6">
+    <main className="min-h-screen bg-[#f6f6ff] px-4 py-8 sm:px-6">
       <div className="mx-auto w-full max-w-4xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-rei-900 to-rei-800 px-5 py-4 text-white shadow-lg shadow-rei-900/20">
           <div>

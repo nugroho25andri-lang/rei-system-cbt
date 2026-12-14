@@ -150,15 +150,15 @@ function Spinner() {
 
 const confetti = [
   { left: "12%", delay: "0s", color: "#d4af37", rotate: "20deg" },
-  { left: "22%", delay: ".4s", color: "#f7ecc3", rotate: "-15deg" },
+  { left: "22%", delay: ".4s", color: "#f6efd9", rotate: "-15deg" },
   { left: "34%", delay: ".9s", color: "#a34f97", rotate: "40deg" },
   { left: "45%", delay: ".2s", color: "#34d399", rotate: "-30deg" },
   { left: "56%", delay: "1.1s", color: "#d4af37", rotate: "15deg" },
-  { left: "66%", delay: ".6s", color: "#f7ecc3", rotate: "-40deg" },
+  { left: "66%", delay: ".6s", color: "#f6efd9", rotate: "-40deg" },
   { left: "76%", delay: ".1s", color: "#a34f97", rotate: "25deg" },
   { left: "86%", delay: ".8s", color: "#34d399", rotate: "-20deg" },
-  { left: "28%", delay: "1.4s", color: "#e0b135", rotate: "50deg" },
-  { left: "72%", delay: "1.6s", color: "#e0b135", rotate: "-50deg" },
+  { left: "28%", delay: "1.4s", color: "#e5a93c", rotate: "50deg" },
+  { left: "72%", delay: "1.6s", color: "#e5a93c", rotate: "-50deg" },
 ];
 
 export default function ExamPortal() {
@@ -542,7 +542,7 @@ export default function ExamPortal() {
           </div>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#1e0a1d]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#130733]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex max-w-2xl items-center gap-3">
             <div className="min-w-0 flex-1 text-[11px] font-bold text-white/60">{day5Aspects.length} aspek · rata-rata {day5Average}</div>
             <button type="button" disabled={busy} onClick={() => void submitDay5()} className={`${goldButton} shrink-0 px-4 py-2.5`}>{busy ? <Spinner /> : "Simpan"}</button>
@@ -579,7 +579,7 @@ export default function ExamPortal() {
         <PortalHeader step={2} day={day} examType={examType} />
         {toast && (
           <div className="fixed left-1/2 top-24 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2">
-            <div className="exam-pop rounded-2xl border border-gold-300/40 bg-[#2b1129]/95 px-4 py-3 text-center text-xs font-semibold text-gold-100 shadow-2xl backdrop-blur">{toast}</div>
+            <div className="exam-pop rounded-2xl border border-gold-300/40 bg-[#0f052c]/95 px-4 py-3 text-center text-xs font-semibold text-gold-100 shadow-2xl backdrop-blur">{toast}</div>
           </div>
         )}
         <div className="relative z-10 mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:py-8">

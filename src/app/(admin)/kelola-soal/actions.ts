@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Pool, PoolConnection } from "mysql2/promise";
+import ExcelJS from "exceljs";
 import { logAdminActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { isQuestionDay } from "@/lib/exam-days";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/question-image";
 import { requireRole } from "@/lib/session";
 import { normalizeTableConfig, type TableConfig } from "@/lib/table-question";
+import { SIMPLE_TABLE_PRESET } from "@/lib/table-question";
 
 const CHOICE_FIELDS = [
   "pilihan_a",
@@ -727,6 +729,144 @@ export async function addManySoalAction(
   redirect(
     `/kelola-soal?msg=banyak&count=${questions.length}`
   );
+}
+
+export async function importManySoalAction(
+  _previous: BulkState,
+  form: FormData
+): Promise<BulkState> {
+  const session = await requireRole(["superadmin", "admin", "hr_staff"]);
+  const file = form.get("file");
+
+  if (!(file instanceof File)) {
+    return { ok: false, message: "Pilih file soal terlebih dahulu." };
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return { ok: false, message: "Ukuran file maksimal 5 MB." };
+  }
+
+  const name = file.name.toLowerCase();
+  let records: Record<string, unknown>[] = [];
+
+  try {
+    if (name.endsWith(".xlsx")) {
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(await file.arrayBuffer());
+      const sheet = workbook.worksheets[0];
+      if (!sheet) return { ok: false, message: "File Excel tidak memiliki worksheet." };
+
+      const headers = (sheet.getRow(1).values as unknown[])
+        .slice(1)
+        .map((value) => String(value ?? "").trim().toLowerCase().replace(/[\s-]+/g, "_"));
+
+      records = sheet.getSheetValues().slice(2).map((values) => {
+        const record: Record<string, unknown> = {};
+        (values as unknown[]).slice(1).forEach((value, index) => {
+          const key = headers[index];
+          if (key) record[key] = value;
+        });
+        return record;
+      }).filter((record) => Object.values(record).some((value) => String(value ?? "").trim()));
+    } else if (name.endsWith(".csv")) {
+      const text = (await file.text()).replace(/^\uFEFF/, "");
+      const lines = text.split(/\r?\n/).filter((line) => line.trim());
+      const parseCsvLine = (line: string) => {
+        const values: string[] = [];
+        let value = "";
+        let quoted = false;
+        for (let index = 0; index < line.length; index += 1) {
+          const char = line[index];
+          if (char === '"') {
+            if (quoted && line[index + 1] === '"') {
+              value += '"';
+              index += 1;
+            } else quoted = !quoted;
+          } else if (char === "," && !quoted) {
+            values.push(value);
+            value = "";
+          } else value += char;
+        }
+        values.push(value);
+        return values;
+      };
+      if (!lines.length) return { ok: false, message: "File CSV kosong." };
+      const headers = parseCsvLine(lines[0]).map((value) =>
+        value.trim().toLowerCase().replace(/[\s-]+/g, "_")
+      );
+      records = lines.slice(1).map((line) => {
+        const values = parseCsvLine(line);
+        const record: Record<string, unknown> = {};
+        headers.forEach((header, index) => {
+          if (header) record[header] = values[index] ?? "";
+        });
+        return record;
+      }).filter((record) => Object.values(record).some((value) => String(value ?? "").trim()));
+    } else {
+      return { ok: false, message: "Format file harus .xlsx atau .csv." };
+    }
+  } catch {
+    return { ok: false, message: "File tidak dapat dibaca. Periksa format dan header kolom." };
+  }
+
+  if (!records.length) return { ok: false, message: "Tidak ada soal yang ditemukan pada file." };
+  if (records.length > 100) return { ok: false, message: "Maksimal 100 soal dalam satu file." };
+
+  const questions: Array<Extract<Normalized, { error: "" }>> = [];
+  for (let index = 0; index < records.length; index += 1) {
+    const record = records[index];
+    const jenisSoal = String(record.jenis_soal ?? "esai").trim().toLowerCase();
+    const normalizedJenis = jenisSoal === "pilihan_ganda" || jenisSoal === "tabel" || jenisSoal === "upload"
+      ? jenisSoal
+      : "esai";
+    const parsed = normalize({
+      ...record,
+      jenis_soal: normalizedJenis,
+      jenis_tes: String(record.jenis_tes ?? "posttest").trim().toLowerCase(),
+      waktu_soal: record.waktu_soal ?? 0,
+      tabel_config: normalizedJenis === "tabel" ? JSON.stringify(SIMPLE_TABLE_PRESET) : record.tabel_config,
+    });
+    if (parsed.error) {
+      return { ok: false, message: `Baris ${index + 2}: ${bulkErrors[parsed.error]}` };
+    }
+    questions.push(parsed);
+  }
+
+  const column = await questionColumn();
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+    for (const question of questions) {
+      const [inserted] = await connection.execute(
+        `INSERT INTO soal (
+          day,jenis_tes,no_soal,\`${column}\`,kata_kunci,bobot,
+          waktu_soal,jenis_soal,pilihan_a,pilihan_b,pilihan_c,
+          pilihan_d,jawaban_benar,tabel_config,gambar,gambar_list
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [...params(question, null), JSON.stringify([])]
+      );
+      const insertedId = Number((inserted as { insertId?: number }).insertId ?? 0);
+      if (insertedId > 0 && question.keywordList.length) {
+        await replaceKeywords(connection, insertedId, question.keywordList);
+      }
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    return { ok: false, message: error instanceof Error ? error.message : "Gagal mengimport soal." };
+  } finally {
+    connection.release();
+  }
+
+  revalidatePath("/kelola-soal");
+  await logAdminActivity({
+    action: "question_bulk",
+    session,
+    entity: "soal",
+    detail: `${questions.length} soal diimport melalui file untuk ${[
+      ...new Set(questions.map((question) => question.day)),
+    ].join(", ")}.`,
+  });
+  redirect(`/kelola-soal?msg=banyak&count=${questions.length}`);
 }
 
 /**

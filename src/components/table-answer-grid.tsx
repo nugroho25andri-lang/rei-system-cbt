@@ -157,7 +157,7 @@ export default function TableAnswerGrid({
           <tbody>
             {rows.map((row, rowIdx) => (
               <tr key={rowIdx} className={rowIdx % 2 === 0 ? "bg-white" : "bg-[#faf8fa]"}>
-                <td className="border border-rei-900/15 bg-[#f6f3f6] px-2 py-1.5 text-center font-mono text-[11px] font-bold text-rei-900/55">
+                <td className="border border-rei-900/15 bg-[#f6f6ff] px-2 py-1.5 text-center font-mono text-[11px] font-bold text-rei-900/55">
                   {rowIdx + 1}
                 </td>
                 {config.columns.map((col, colIdx) => {

@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-rei-950: #1e0a1d;
-  --color-rei-900: #2b1129;
-  --color-rei-800: #3a1637;
-  --color-rei-700: #4c1e47;
-  --color-rei-100: #f3ecf3;
-  --color-gold-200: #f7ecc3;
-  --color-gold-300: #efdb9b;
-  --color-gold-400: #e0b135;
+  --color-rei-950: #130733;
+  --color-rei-900: #0f052c;
+  --color-rei-800: #271358;
+  --color-rei-700: #371f76;
+  --color-rei-100: #eceafe;
+  --color-gold-200: #f6efd9;
+  --color-gold-300: #ead48e;
+  --color-gold-400: #e5a93c;
   --color-gold-500: #d4af37;
-  --color-gold-600: #b28e24;
-  --font-sans: "Segoe UI", Arial, sans-serif;
+  --color-gold-600: #966e0e;
+  --font-sans: var(--font-nunito), "Nunito", Arial, sans-serif;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body {
-    @apply bg-[#f6f3f6] font-sans text-rei-900 antialiased;
+    @apply bg-[#f6f6ff] font-sans text-rei-900 antialiased;
   }
-  ::selection { background: #e0b13555; }
+  ::selection { background: #e5a93c55; }
 }
 
 /* Scrollbar halus untuk sidebar */
@@ -29,10 +29,10 @@
 /* ===== Portal ujian peserta ===== */
 .exam-bg {
   background:
-    radial-gradient(1100px 560px at 8% -12%, #5a2a52 0%, transparent 62%),
-    radial-gradient(900px 520px at 102% 4%, #4c1e47 0%, transparent 58%),
-    radial-gradient(760px 480px at 50% 112%, #3a1637 0%, transparent 62%),
-    #1e0a1d;
+    radial-gradient(1100px 560px at 8% -12%, #5436aa 0%, transparent 62%),
+    radial-gradient(900px 520px at 102% 4%, #371f76 0%, transparent 58%),
+    radial-gradient(760px 480px at 50% 112%, #271358 0%, transparent 62%),
+    #130733;
 }
 .exam-grid {
   background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px);
@@ -82,10 +82,10 @@
 /* ===== Dashboard pegawai / training ===== */
 .employee-back { display: block; padding: 0 24px 22px; color: #6b5669; text-align: center; }
 .employee-dashboard { max-width: 1180px; margin: 0 auto; padding: 24px; color: #242124; }
-.employee-top,.employee-welcome { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px 24px; border-radius: 14px; background: #2b1129; color: white; }
+.employee-top,.employee-welcome { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px 24px; border-radius: 14px; background: #0f052c; color: white; }
 .employee-top h1 { margin: 5px 0 0; }
 .employee-top a { color: white; }
-.employee-welcome { margin: 18px 0; background: #fff; color: #2b1129; border: 1px solid #eadfbd; }
+.employee-welcome { margin: 18px 0; background: #fff; color: #0f052c; border: 1px solid #eadfbd; }
 .employee-welcome h2 { margin: 4px 0; }
 .employee-welcome p { color: #655b65; }
 .employee-welcome > span { color: #267343; font-weight: 700; }
@@ -98,7 +98,7 @@
 .material-card video,.material-card iframe { display: block; width: 100%; max-height: 600px; aspect-ratio: 16 / 9; margin-top: 14px; border: 0; border-radius: 9px; background: #111; }
 .material-card.is-locked { background: #f5f2f5; }
 .locked-message { padding: 12px; color: #77530d; background: #fff7db; border-radius: 8px; }
-.material-card button,.training-submit button { padding: 10px 14px; border: 0; border-radius: 8px; background: #2b1129; color: white; font-weight: 700; }
+.material-card button,.training-submit button { padding: 10px 14px; border: 0; border-radius: 8px; background: #0f052c; color: white; font-weight: 700; }
 .material-card fieldset { margin: 12px 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
 .material-card fieldset label { display: block; margin: 7px 0; }
 .pptx-canvas-wrap { display: grid; place-items: center; overflow: hidden; padding: 10px; background: #111; }
@@ -109,7 +109,7 @@
 .employee-eval-cta small { color: #9a7118; font-weight: 700; letter-spacing: .12em; }
 .employee-eval-cta h2 { margin: 4px 0; font-size: 1.05rem; }
 .employee-eval-cta p { margin: 0; color: #655b65; font-size: .9rem; }
-.employee-eval-cta > a { flex-shrink: 0; padding: 11px 16px; border-radius: 9px; background: #e0b135; color: #2b1129; font-weight: 700; text-decoration: none; }
+.employee-eval-cta > a { flex-shrink: 0; padding: 11px 16px; border-radius: 9px; background: #e5a93c; color: #0f052c; font-weight: 700; text-decoration: none; }
 .employee-eval-cta > a:hover { background: #d4a52c; }
 @media(max-width:720px) { .employee-grid { grid-template-columns: 1fr; } .employee-welcome { align-items: flex-start; flex-direction: column; } .employee-eval-cta { align-items: flex-start; flex-direction: column; } }
 
@@ -126,16 +126,16 @@
 .monitor-page > a { display: inline-block; margin-top: 16px; border: 1px solid #00ff00; border-radius: 7px; padding: 10px 14px; color: #00ff00; text-decoration: none; }
 
 /* ===== Kompatibilitas halaman pegawai & login peserta ===== */
-.login-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #2b1129; }
+.login-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #0f052c; }
 .login-card { width: min(100%, 420px); overflow: hidden; border: 2px solid #d4af37; border-radius: 20px; background: white; box-shadow: 0 10px 30px #0008; }
-.login-card header { padding: 25px 20px 20px; text-align: center; color: white; background: #2b1129; }
+.login-card header { padding: 25px 20px 20px; text-align: center; color: white; background: #0f052c; }
 .login-card h1 { margin: 0; font-size: 1.2rem; }
 .login-card header p { margin: 8px 0 0; }
 .login-card form { display: grid; gap: 18px; padding: 24px; }
 .login-card label { display: grid; gap: 6px; color: #555; font-size: .9rem; font-weight: 700; }
 .login-card input { width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 8px; font: inherit; }
-.login-card button { padding: 12px; border: 0; border-radius: 10px; background: #e0b135; color: #2b1129; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.login-card button { padding: 12px; border: 0; border-radius: 10px; background: #e5a93c; color: #0f052c; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .error { margin: 0; color: #a3132f; text-align: center; }
 .notice { padding: 12px 16px; border-radius: 8px; background: #e5f5e9; color: #185b2a; }
-.panel { margin: 18px 0; padding: 22px; border: 1px solid #eee6ee; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px #2b11290d; }
+.panel { margin: 18px 0; padding: 22px; border: 1px solid #d7d4fc; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px #0f052c0d; }
 .panel h2 { margin-top: 0; }

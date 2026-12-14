@@ -82,7 +82,7 @@ export default function TableBuilder({
   const serialized = JSON.stringify(config);
 
   return (
-    <div className="space-y-4 rounded-xl border border-rei-900/15 bg-[#faf8fa] p-4">
+    <div className="space-y-4">
       {name && <input type="hidden" name={name} value={serialized} />}
 
       <div className="flex flex-wrap items-start justify-between gap-3">

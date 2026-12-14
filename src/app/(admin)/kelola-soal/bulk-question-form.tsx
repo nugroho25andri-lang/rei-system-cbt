@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { addManySoalAction, type BulkState } from "./actions";
+import { addManySoalAction, importManySoalAction, type BulkState } from "./actions";
 import TableBuilder from "@/components/table-builder";
 import { btnDanger, btnGhost, btnPrimary, inputClass, Notice, selectClass } from "@/components/ui";
 import { isQuestionDay } from "@/lib/exam-days";
@@ -52,7 +52,21 @@ function newRow(day: string, noSoal: number): Draft {
 export default function BulkQuestionForm({ days, nextNumbers }: { days: string[]; nextNumbers: Record<string, number> }) {
   const firstDay = days[0] ?? "Day 1";
   const [rows, setRows] = useState<Draft[]>([newRow(firstDay, nextNumbers[firstDay] ?? 1)]);
+  const [mode, setMode] = useState<"manual" | "upload">("manual");
   const [state, formAction, pending] = useActionState<BulkState, FormData>(addManySoalAction, null);
+  const [importState, importAction, importPending] = useActionState<BulkState, FormData>(importManySoalAction, null);
+
+  function downloadTemplate() {
+    const headers = ["day","jenis_tes","no_soal","pertanyaan","jenis_soal","bobot","waktu_soal","pilihan_a","pilihan_b","pilihan_c","pilihan_d","jawaban_benar","kata_kunci"];
+    const example = ["Day 1","posttest","1","Contoh pertanyaan","pilihan_ganda","1","0","Pilihan A","Pilihan B","Pilihan C","Pilihan D","A",""];
+    const csv = [headers, example].map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "template-banyak-soal.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
   function nextNoFor(list: Draft[], day: string) {
     const base = nextNumbers[day] ?? 0;
@@ -84,6 +98,36 @@ export default function BulkQuestionForm({ days, nextNumbers }: { days: string[]
   const hasUnsupportedDay = rows.some((row) => !isQuestionDay(row.day));
 
   return (
+    <div className="grid gap-4">
+      <div className="inline-flex w-fit rounded-xl border border-rei-900/10 bg-[#f6f6ff] p-1">
+        <button type="button" onClick={() => setMode("manual")} className={`rounded-lg px-4 py-2 text-sm font-bold transition ${mode === "manual" ? "bg-rei-900 text-gold-300 shadow-sm" : "text-rei-900/55 hover:text-rei-900"}`}>
+          Isi Manual
+        </button>
+        <button type="button" onClick={() => setMode("upload")} className={`rounded-lg px-4 py-2 text-sm font-bold transition ${mode === "upload" ? "bg-rei-900 text-gold-300 shadow-sm" : "text-rei-900/55 hover:text-rei-900"}`}>
+          Upload Banyak Soal
+        </button>
+      </div>
+
+      {mode === "upload" ? (
+        <form action={importAction} encType="multipart/form-data" className="grid gap-4 rounded-xl border border-dashed border-rei-900/20 bg-[#faf8fa] p-5">
+          {importState && !importState.ok && <Notice kind="error">{importState.message}</Notice>}
+          <div>
+            <p className="text-sm font-bold text-rei-900">Upload file Excel atau CSV</p>
+            <p className="mt-1 text-xs text-rei-900/50">Format yang didukung: .xlsx dan .csv. Maksimal 5 MB serta 100 soal.</p>
+          </div>
+          <input
+            name="file"
+            type="file"
+            accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+            required
+            className="block w-full rounded-lg border border-rei-900/15 bg-white text-sm text-rei-900 file:mr-4 file:border-0 file:bg-rei-900 file:px-4 file:py-3 file:text-sm file:font-bold file:text-gold-300"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={downloadTemplate} className={btnGhost}>Unduh Template CSV</button>
+            <button type="submit" className={btnPrimary} disabled={importPending}>{importPending ? "Mengunggah..." : "Import Soal"}</button>
+          </div>
+        </form>
+      ) : (
     <form action={formAction} className="grid gap-4">
       <input name="payload" type="hidden" value={payload} />
       {state && !state.ok && <Notice kind="error">{state.message}</Notice>}
@@ -173,5 +217,7 @@ export default function BulkQuestionForm({ days, nextNumbers }: { days: string[]
         </div>
       </div>
     </form>
+      )}
+    </div>
   );
 }

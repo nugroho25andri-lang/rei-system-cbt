@@ -123,7 +123,7 @@ export default function AdminChrome({ nama, username, role, children }: { nama: 
   useEffect(() => { setOpen(false); }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-[#f6f3f6]">
+    <div className="min-h-screen bg-[#f6f6ff]">
       <div
         className={`fixed inset-0 z-40 bg-rei-950/60 backdrop-blur-[1px] transition-opacity lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
         onClick={() => setOpen(false)}

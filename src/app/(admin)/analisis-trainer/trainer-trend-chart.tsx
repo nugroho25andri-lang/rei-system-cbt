@@ -3,7 +3,7 @@
 type Point = { batch: string; average: number; responses: number };
 type Series = { trainer: string; points: Point[]; delta: number | null };
 
-const COLORS = ["#b8860b", "#2b1129", "#0f766e", "#b45309", "#4338ca", "#be123c", "#15803d", "#7c3aed", "#0891b2", "#a16207", "#db2777", "#475569"];
+const COLORS = ["#966e0e", "#371f76", "#5436aa", "#b78e1a", "#4338ca", "#be123c", "#15803d", "#7c3aed", "#0891b2", "#a16207", "#db2777", "#475569"];
 
 export default function TrainerTrendChart({ series, batches }: { series: Series[]; batches: string[] }) {
   if (!batches.length || !series.length) {
@@ -24,7 +24,7 @@ export default function TrainerTrendChart({ series, batches }: { series: Series[
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Grafik tren nilai trainer per batch" className="h-auto w-full min-w-[620px]">
         {gridValues.map((value) => (
           <g key={value}>
-            <line x1={padding.left} x2={width - padding.right} y1={yAt(value)} y2={yAt(value)} stroke="#2b1129" strokeOpacity={value === 3 ? 0.25 : 0.1} strokeDasharray={value === 3 ? "4 4" : undefined} />
+            <line x1={padding.left} x2={width - padding.right} y1={yAt(value)} y2={yAt(value)} stroke="#371f76" strokeOpacity={value === 3 ? 0.25 : 0.1} strokeDasharray={value === 3 ? "4 4" : undefined} />
             <text x={padding.left - 10} y={yAt(value) + 4} textAnchor="end" className="fill-rei-900/50" fontSize="11">{value}</text>
           </g>
         ))}
